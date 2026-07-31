@@ -19,7 +19,7 @@ const TIERS: Tier[] = [
 ];
 
 const IBAN_FEE = 7.5;
-const FAKE_IBAN = "TR33 0006 1005 1978 6457 8412 69";
+const FAKE_IBAN = "TR85 0015 7000 0000 0121 1516 85";
 
 const GALLERY = [
   {
