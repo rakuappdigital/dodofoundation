@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Tier = {
   amount: number;
@@ -44,6 +44,29 @@ export default function Home() {
   const [customAmount, setCustomAmount] = useState("");
   const [status, setStatus] = useState<"idle" | "processing" | "done">("idle");
   const [receipt, setReceipt] = useState("");
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.35;
+    audio
+      .play()
+      .then(() => setMusicPlaying(true))
+      .catch(() => setMusicPlaying(false));
+  }, []);
+
+  function toggleMusic() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().then(() => setMusicPlaying(true));
+    } else {
+      audio.pause();
+      setMusicPlaying(false);
+    }
+  }
 
   function openDonation(tier: Tier) {
     setSelected(tier);
@@ -75,6 +98,21 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
+      <audio ref={audioRef} src="/audio/dert-olur.mp3" loop preload="auto" />
+
+      <button
+        onClick={toggleMusic}
+        aria-label={musicPlaying ? "Müziği durdur" : "Müziği başlat"}
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[#141210]/90 px-4 py-2.5 text-sm font-semibold backdrop-blur transition hover:border-[var(--accent)]"
+      >
+        <span
+          className={`h-2 w-2 rounded-full ${
+            musicPlaying ? "bg-[var(--accent)] animate-pulse" : "bg-[var(--ink-dim)]"
+          }`}
+        />
+        {musicPlaying ? "Haluk Levent Çalıyor" : "Müziği Başlat"}
+      </button>
+
       {/* NAV */}
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#0b0a09]/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
