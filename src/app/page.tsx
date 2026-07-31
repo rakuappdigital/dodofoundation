@@ -11,7 +11,7 @@ type Tier = {
 
 const TIERS: Tier[] = [
   { amount: 50, label: "Akşam Birası Fonu", blurb: "Bir tur ısmarlayacak kadar." },
-  { amount: 120, label: "Sağ Kaydırma Paketi", blurb: "Süper beğeni + biraz umut." },
+  { amount: 120, label: "Flört Motoru Yakıt Bedeli", blurb: "Uygulamalar ücretsiz değil, umut da öyle." },
   { amount: 250, label: "Kişisel Bakım Bütçesi", blurb: "Kuaför, parfüm, öz güven." },
   { amount: 500, label: "Aylık Çapkınlık Operasyonu", blurb: "Masraf kalemi geniştir." },
   { amount: 1000, label: "Efsane Gece Sponsorluğu", blurb: "Tarihe geçecek bir akşam." },
@@ -45,27 +45,73 @@ export default function Home() {
   const [status, setStatus] = useState<"idle" | "processing" | "done">("idle");
   const [receipt, setReceipt] = useState("");
   const [musicPlaying, setMusicPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.35;
-    audio
-      .play()
-      .then(() => setMusicPlaying(true))
-      .catch(() => setMusicPlaying(false));
+
+    const onLoaded = () => setDuration(audio.duration || 0);
+    const onTime = () => setCurrentTime(audio.currentTime);
+    audio.addEventListener("loadedmetadata", onLoaded);
+    audio.addEventListener("timeupdate", onTime);
+    if (audio.readyState >= 1) onLoaded();
+
+    // Browsers block unmuted autoplay, so start muted and unmute on the
+    // first user interaction anywhere on the page (near-instant in practice).
+    audio.muted = true;
+    audio.play().then(() => setMusicPlaying(true)).catch(() => {});
+
+    const unmute = () => {
+      audio.muted = false;
+      if (audio.paused) audio.play().then(() => setMusicPlaying(true));
+      else setMusicPlaying(true);
+      window.removeEventListener("pointerdown", unmute);
+      window.removeEventListener("keydown", unmute);
+      window.removeEventListener("scroll", unmute);
+    };
+    window.addEventListener("pointerdown", unmute);
+    window.addEventListener("keydown", unmute);
+    window.addEventListener("scroll", unmute, { passive: true });
+
+    return () => {
+      audio.removeEventListener("loadedmetadata", onLoaded);
+      audio.removeEventListener("timeupdate", onTime);
+      window.removeEventListener("pointerdown", unmute);
+      window.removeEventListener("keydown", unmute);
+      window.removeEventListener("scroll", unmute);
+    };
   }, []);
 
   function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
+    audio.muted = false;
     if (audio.paused) {
       audio.play().then(() => setMusicPlaying(true));
     } else {
       audio.pause();
       setMusicPlaying(false);
     }
+  }
+
+  function seekMusic(value: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = value;
+    setCurrentTime(value);
+  }
+
+  function formatTime(t: number) {
+    if (!Number.isFinite(t)) return "0:00";
+    const m = Math.floor(t / 60);
+    const s = Math.floor(t % 60)
+      .toString()
+      .padStart(2, "0");
+    return `${m}:${s}`;
   }
 
   function openDonation(tier: Tier) {
@@ -100,31 +146,55 @@ export default function Home() {
     <div className="flex flex-col">
       <audio ref={audioRef} src="/audio/dert-olur.mp3" loop preload="auto" />
 
-      <button
-        onClick={toggleMusic}
-        aria-label={musicPlaying ? "Müziği durdur" : "Müziği başlat"}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[#141210]/90 px-4 py-2.5 text-sm font-semibold backdrop-blur transition hover:border-[var(--accent)]"
-      >
-        <span
-          className={`h-2 w-2 rounded-full ${
-            musicPlaying ? "bg-[var(--accent)] animate-pulse" : "bg-[var(--ink-dim)]"
-          }`}
-        />
-        {musicPlaying ? "Haluk Levent Çalıyor" : "Müziği Başlat"}
-      </button>
-
       {/* NAV */}
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#0b0a09]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
           <span className="font-display text-lg tracking-tight">
             Dodo<span className="text-[var(--accent)]">Foundation</span>
           </span>
-          <a
-            href="#bagis"
-            className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[#0b0a09] transition hover:brightness-110"
-          >
-            Bağış Yap
-          </a>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-3 py-1.5 sm:flex">
+              <button
+                onClick={toggleMusic}
+                aria-label={musicPlaying ? "Müziği durdur" : "Müziği başlat"}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[#0b0a09] transition hover:brightness-110"
+              >
+                {musicPlaying ? (
+                  <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
+                    <rect x="2" y="1" width="4" height="14" />
+                    <rect x="10" y="1" width="4" height="14" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
+                    <polygon points="2,1 15,8 2,15" />
+                  </svg>
+                )}
+              </button>
+              <span className="w-8 text-right text-[11px] tabular-nums text-[var(--ink-dim)]">
+                {formatTime(currentTime)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={currentTime}
+                onChange={(e) => seekMusic(parseFloat(e.target.value))}
+                className="w-24 accent-[var(--accent)] md:w-32"
+              />
+              <span className="w-8 text-[11px] tabular-nums text-[var(--ink-dim)]">
+                {formatTime(duration)}
+              </span>
+            </div>
+
+            <a
+              href="#bagis"
+              className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[#0b0a09] transition hover:brightness-110"
+            >
+              Bağış Yap
+            </a>
+          </div>
         </div>
       </header>
 
@@ -142,7 +212,7 @@ export default function Home() {
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-[var(--ink-dim)]">
               Bekar arkadaşımız Dodo&rsquo;nun haftalık masrafları, çapkınlık
-              giderleri, kişisel bakımı ve seks giderleri için kurulmuş resmi
+              giderleri, kişisel bakımı ve gönül işleri Ar-Ge giderleri için kurulmuş resmi
               (değil) yardım kuruluşu.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
@@ -202,7 +272,7 @@ export default function Home() {
 
           <div className="mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
             {[
-              ["1.842", "Hayırsever Bağışçı"],
+              ["1.842", "Bekar Sever Bağışçı"],
               ["%87", "Çapkınlık Endeksi"],
               ["₺26,20", "Ortalama Bağış"],
               ["0", "Gerçek Ödeme"],
@@ -365,7 +435,7 @@ export default function Home() {
               </span>
               <p className="mt-3 max-w-sm text-sm text-[var(--ink-dim)]">
                 Bekar arkadaşımız Dodo&rsquo;nun haftalık masrafları,
-                çapkınlık giderleri, kişisel bakımı ve seks giderleri için
+                çapkınlık giderleri, kişisel bakımı ve gönül işleri Ar-Ge giderleri için
                 yardım kuruluşu.
               </p>
             </div>

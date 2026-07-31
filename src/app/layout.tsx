@@ -18,7 +18,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Dodo Foundation — Bekarlığa Destek Vakfı",
   description:
-    "Bekar arkadaşımız Dodo'nun haftalık masrafları, çapkınlık giderleri, kişisel bakımı ve seks giderleri için yardım kuruluşu. (Parodidir, gerçek ödeme alınmaz.)",
+    "Bekar arkadaşımız Dodo'nun haftalık masrafları, çapkınlık giderleri, kişisel bakımı ve gönül işleri Ar-Ge giderleri için yardım kuruluşu. (Parodidir, gerçek ödeme alınmaz.)",
 };
 
 export default function RootLayout({
