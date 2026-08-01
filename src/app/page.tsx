@@ -148,53 +148,51 @@ export default function Home() {
 
       {/* NAV */}
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#0b0a09]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <span className="font-display text-lg tracking-tight">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <span className="font-display text-base tracking-tight sm:text-lg">
             Dodo<span className="text-[var(--accent)]">Foundation</span>
           </span>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-3 py-1.5 sm:flex">
-              <button
-                onClick={toggleMusic}
-                aria-label={musicPlaying ? "Müziği durdur" : "Müziği başlat"}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[#0b0a09] transition hover:brightness-110"
-              >
-                {musicPlaying ? (
-                  <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
-                    <rect x="2" y="1" width="4" height="14" />
-                    <rect x="10" y="1" width="4" height="14" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
-                    <polygon points="2,1 15,8 2,15" />
-                  </svg>
-                )}
-              </button>
-              <span className="w-8 text-right text-[11px] tabular-nums text-[var(--ink-dim)]">
-                {formatTime(currentTime)}
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={duration || 0}
-                step={0.1}
-                value={currentTime}
-                onChange={(e) => seekMusic(parseFloat(e.target.value))}
-                className="w-24 accent-[var(--accent)] md:w-32"
-              />
-              <span className="w-8 text-[11px] tabular-nums text-[var(--ink-dim)]">
-                {formatTime(duration)}
-              </span>
-            </div>
-
-            <a
-              href="#bagis"
-              className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[#0b0a09] transition hover:brightness-110"
+          <div className="order-3 flex w-full items-center gap-2 rounded-full border border-[var(--line)] bg-white/[0.03] px-2.5 py-1.5 sm:order-none sm:w-auto sm:gap-2 sm:px-3">
+            <button
+              onClick={toggleMusic}
+              aria-label={musicPlaying ? "Müziği durdur" : "Müziği başlat"}
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[#0b0a09] transition hover:brightness-110"
             >
-              Bağış Yap
-            </a>
+              {musicPlaying ? (
+                <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
+                  <rect x="2" y="1" width="4" height="14" />
+                  <rect x="10" y="1" width="4" height="14" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" width="9" height="9" fill="currentColor">
+                  <polygon points="2,1 15,8 2,15" />
+                </svg>
+              )}
+            </button>
+            <span className="w-7 shrink-0 text-right text-[11px] tabular-nums text-[var(--ink-dim)]">
+              {formatTime(currentTime)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={currentTime}
+              onChange={(e) => seekMusic(parseFloat(e.target.value))}
+              className="w-full min-w-0 accent-[var(--accent)] sm:w-24 md:w-32"
+            />
+            <span className="w-7 shrink-0 text-[11px] tabular-nums text-[var(--ink-dim)]">
+              {formatTime(duration)}
+            </span>
           </div>
+
+          <a
+            href="#bagis"
+            className="shrink-0 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[#0b0a09] transition hover:brightness-110 sm:px-5"
+          >
+            Bağış Yap
+          </a>
         </div>
       </header>
 
